@@ -1,4 +1,4 @@
-// MÓDULO · CURSO
+// MÓDULO  CURSO
 const estado = { cursos: [], colegios: [], niveles: [], pagina: 1 };
 const POR_PAGINA = 10;
 
@@ -10,7 +10,6 @@ const limpiarEspacios = (s) => s.trim().replace(/\s+/g, " ");
 const nombreColegio = (id) => estado.colegios.find(c => String(c.idcolegio) === String(id))?.nombre ?? "Sin colegio";
 const nombreNivel = (id) => estado.niveles.find(n => String(n.idnivel) === String(id))?.nivel ?? "Sin nivel";
 const ordenNivel = (id) => { const i = estado.niveles.findIndex(n => String(n.idnivel) === String(id)); return i < 0 ? 999 : i; };
-
 const ICO = {
   edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   del: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>',
@@ -41,7 +40,6 @@ function pintar() {
   const visibles = lista.slice(inicio, inicio + POR_PAGINA);
 
   $("vacio").hidden = lista.length > 0;
-
   $("tbody").innerHTML = visibles.map(c => `
     <tr>
       <td data-label="Curso">
@@ -59,12 +57,10 @@ function pintar() {
         </div>
       </td>
     </tr>`).join("");
-
   $("pager").hidden = lista.length <= POR_PAGINA;
   $("pagerInfo").textContent = `${inicio + 1}–${inicio + visibles.length} de ${lista.length}`;
   $("btnPrev").disabled = estado.pagina <= 1;
   $("btnNext").disabled = estado.pagina >= paginas;
-
   const n = estado.cursos.length;
   $("resumen").textContent = `${n} ${n === 1 ? "curso registrado" : "cursos registrados"}`;
 }
@@ -85,7 +81,6 @@ function llenarCombos() {
 // FORMULARIO
 const dlg = $("dlgCurso");
 const form = $("formCurso");
-
 const REGLAS_ERROR = [[/colegio/i, "colegio_idcolegio"], [/nivel/i, "nivel_idnivel"], [/curso/i, "nombre"]];
 function contador() { $("cntNombre").textContent = `${$("nombre").value.length}/20`; }
 function limpiarErrores() {
@@ -130,7 +125,7 @@ function validar() {
   if (!nivel) { marcarError("nivel_idnivel", "Selecciona el nivel del curso."); ok = false; }
   if (!colegio) { marcarError("colegio_idcolegio", "Selecciona el colegio."); ok = false; }
 
-  // Validación local para evitar duplicados (convirtiendo a String para evitar fallos)
+  // Validación para evitar duplicados (convirtiendo a String para evitar fallos)
   if (nombre.length >= 1 && nivel && colegio &&
       estado.cursos.some(c => String(c.idcurso) !== String(id) && String(c.nivel_idnivel) === String(nivel) && String(c.colegio_idcolegio) === String(colegio) && normalizar(c.nombre) === normalizar(nombre))) {
     marcarError("nombre", "Ya existe un curso con ese nombre en este nivel y colegio."); ok = false;
@@ -219,7 +214,6 @@ $("btnNuevo").addEventListener("click", () => abrirFormulario(null));
 ["fBuscar", "fNivel", "fColegio"].forEach(id => $(id).addEventListener("input", () => { estado.pagina = 1; pintar(); }));
 $("btnPrev").addEventListener("click", () => { estado.pagina--; pintar(); });
 $("btnNext").addEventListener("click", () => { estado.pagina++; pintar(); });
-
 document.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("mousedown", (e) => { if (e.target === d) d.close(); }));
 

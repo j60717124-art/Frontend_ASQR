@@ -1,8 +1,8 @@
 // MÓDULO · QR INSTITUCIONAL
 
 const MOSTRAR_HISTORIAL = 8;
-const SONDEO_MS = 4000;          // cada cuánto se consulta al backend (detecta QR usado o expirado)
-const REINTENTO_MIN_MS = 2000;   // mínimo entre dos consultas seguidas
+const SONDEO_MS = 4000;
+const REINTENTO_MIN_MS = 2000;
 const estado = { actual: null, historial: [], rotando: false, ultimoSegundo: -1, intervalo: 30, ultimaConsulta: 0, sinConexion: false };
 
 // UTILIDADES

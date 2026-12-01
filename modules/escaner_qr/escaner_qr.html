@@ -11,6 +11,7 @@
 <body>
   <main class="scan">
 
+    <!-- ENCABEZADO -->
     <header class="scan-head">
       <div>
         <h1 class="scan-title">Escáner QR</h1>
@@ -22,52 +23,84 @@
       </div>
     </header>
 
-    <section class="card" style="padding: 16px 22px;">
-      <label for="selectHorario" style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">
-        Materia / Horario a registrar:
-      </label>
-      <select class="input" id="selectHorario" style="width: 100%; height: 44px;">
+    <!-- CLASE -->
+    <section class="card klass" aria-label="Clase">
+      <label class="klass__label" for="selectHorario">Materia / horario a registrar</label>
+      <select class="input" id="selectHorario">
         <option value="">Cargando horarios...</option>
       </select>
+      <div class="klass__info" id="claseInfo" hidden></div>
     </section>
 
+    <!-- MODO -->
+    <nav class="modes" role="tablist" aria-label="Tipo de registro">
+      <button class="mode" type="button" role="tab" id="modoDocente" data-modo="docente" aria-selected="false" aria-controls="panelDocente">
+        <span class="mode__ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="m16.5 3.5 1.2 1.2 2.3-2.4"/>
+          </svg>
+        </span>
+        <span class="mode__txt">
+          <strong>Asistencia docente</strong>
+          <small>Marca tu llegada con el QR del aula</small>
+        </span>
+      </button>
+      <button class="mode" type="button" role="tab" id="modoEstudiantes" data-modo="estudiantes" aria-selected="true" aria-controls="panelEstudiantes">
+        <span class="mode__ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.5A6 6 0 0 1 21 20"/>
+          </svg>
+        </span>
+        <span class="mode__txt">
+          <strong>Lista de estudiantes</strong>
+          <small>Escanea y mira quién ya llegó</small>
+        </span>
+        <span class="mode__count" id="modoCount">0/0</span>
+      </button>
+    </nav>
+
     <div class="scan-grid">
-      <!-- CÁMARA -->
-      <section class="card cam" aria-label="Cámara">
-        <div class="viewport" id="viewport" data-state="idle">
-          <video id="video" playsinline muted></video>
-          <canvas id="canvas" hidden></canvas>
-          <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="beam"></span></div>
-          <div class="chip-status"><i></i><span id="chipTexto">Cámara apagada</span></div>
-          <div class="flash" id="flash" aria-hidden="true"></div>
-          <div class="cam-msg" id="camIdle">
-            <span class="cam-msg__ico">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                <path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-1.8a1 1 0 0 1 .8-.4h5a1 1 0 0 1 .8.4L16.5 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
-                <circle cx="12" cy="12.5" r="3.5"/>
-              </svg>
-            </span>
-            <h2>Activa la cámara</h2>
-            <p>El navegador te pedirá permiso. El video se procesa en este dispositivo.</p>
-            <button class="btn btn--primary" type="button" id="btnActivar">Activar cámara</button>
-          </div>
-          <div class="cam-msg" id="camError" hidden>
-            <span class="cam-msg__ico cam-msg__ico--err">!</span>
-            <h2 id="errTitulo">No se pudo usar la cámara</h2>
-            <p id="errTexto"></p>
-            <button class="btn btn--primary" type="button" id="btnReintentar">Reintentar</button>
-          </div>
-        </div>
 
-        <div class="controls">
-          <button class="btn btn--ghost" type="button" id="btnApagar" hidden>Detener cámara</button>
-          <button class="tool" type="button" id="btnGirar" hidden title="Cambiar cámara">🔄</button>
-          <button class="tool" type="button" id="btnSonido" aria-pressed="true" title="Sonido">🔊</button>
-        </div>
-      </section>
+      <!-- COLUMNA IZQUIERDA / CÁMARA -->
+      <div class="col-cam">
+        <section class="card cam" aria-label="Cámara">
+          <div class="viewport" id="viewport" data-state="idle">
+            <video id="video" playsinline muted></video>
+            <canvas id="canvas" hidden></canvas>
+            <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="beam"></span></div>
+            <div class="chip chip--status"><i></i><span id="chipTexto">Cámara apagada</span></div>
+            <div class="chip chip--mode" id="chipModo">Estudiantes</div>
+            <div class="flash" id="flash" aria-hidden="true"></div>
 
-      <!-- RESULTADO -->
-      <aside class="side">
+            <div class="cam-msg" id="camIdle">
+              <span class="cam-msg__ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-1.8a1 1 0 0 1 .8-.4h5a1 1 0 0 1 .8.4L16.5 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
+                  <circle cx="12" cy="12.5" r="3.5"/>
+                </svg>
+              </span>
+              <h2>Activa la cámara</h2>
+              <p>El navegador te pedirá permiso. El video se procesa en este dispositivo.</p>
+              <button class="btn btn--primary" type="button" id="btnActivar">Activar cámara</button>
+            </div>
+
+            <div class="cam-msg" id="camError" hidden>
+              <span class="cam-msg__ico cam-msg__ico--err">!</span>
+              <h2 id="errTitulo">No se pudo usar la cámara</h2>
+              <p id="errTexto"></p>
+              <button class="btn btn--primary" type="button" id="btnReintentar">Reintentar</button>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="btn btn--ghost" type="button" id="btnApagar" hidden>Detener cámara</button>
+            <span class="controls__spacer"></span>
+            <button class="tool" type="button" id="btnGirar" hidden title="Cambiar cámara" aria-label="Cambiar cámara">🔄</button>
+            <button class="tool" type="button" id="btnSonido" aria-pressed="true" title="Sonido" aria-label="Sonido">🔊</button>
+          </div>
+        </section>
+
+        <!-- ÚLTIMO RESULTADO -->
         <section class="card result" id="resultado" data-estado="idle" aria-live="polite">
           <div class="result__top">
             <span class="result__ico" id="resIcono">⌛</span>
@@ -78,33 +111,85 @@
           </div>
           <div class="result__who" id="resEstudiante" hidden></div>
         </section>
+      </div>
 
-        <!-- Registro Manual -->
-        <section class="card manual">
-          <h3>Registro manual</h3>
-          <p>Si el carnet está dañado, escribe el CI del estudiante.</p>
-          <form class="manual__form" id="formManual" autocomplete="off">
-            <input class="input" id="manualCodigo" placeholder="CI del estudiante" required>
-            <button class="btn btn--primary" type="submit">Registrar</button>
-          </form>
+      <!-- COLUMNA DERECHA / PANELES -->
+      <div class="col-main">
+
+        <!-- PANEL DOCENTE -->
+        <section class="card panel" id="panelDocente" role="tabpanel" aria-labelledby="modoDocente" hidden>
+          <div class="doc" id="docEstado" data-estado="idle">
+            <span class="doc__ico" id="docIcono">⌛</span>
+            <div class="doc__txt">
+              <h2 id="docTitulo">Aún no marcaste tu asistencia</h2>
+              <p id="docMensaje">Activa la cámara y escanea el QR institucional del aula.</p>
+            </div>
+          </div>
+
+          <ol class="steps">
+            <li><span>1</span><div><strong>Activa la cámara</strong><small>Usa el botón de la izquierda si aún está apagada.</small></div></li>
+            <li><span>2</span><div><strong>Escanea el QR institucional</strong><small>Es el código fijo del aula o de la institución, no el de un estudiante.</small></div></li>
+            <li><span>3</span><div><strong>Permite tu ubicación</strong><small>El sistema valida que estés dentro de la geocerca de la institución.</small></div></li>
+          </ol>
         </section>
-      </aside>
+
+        <!-- PANEL ESTUDIANTES -->
+        <section class="card panel" id="panelEstudiantes" role="tabpanel" aria-labelledby="modoEstudiantes">
+          <header class="panel__head">
+            <div>
+              <h2>Lista de estudiantes</h2>
+              <p id="rosterSub">Selecciona una materia para ver a los inscritos.</p>
+            </div>
+          </header>
+
+          <div class="stats">
+            <div class="stat stat--ok"><strong id="stOk">0</strong><span>Presentes</span></div>
+            <div class="stat stat--late"><strong id="stLate">0</strong><span>Retrasos</span></div>
+            <div class="stat stat--miss"><strong id="stMiss">0</strong><span id="stMissLbl">Pendientes</span></div>
+          </div>
+
+          <div class="progress" aria-hidden="true"><i id="progBar" style="width:0%"></i></div>
+
+          <div class="roster-tools">
+            <label class="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+              </svg>
+              <input type="search" id="rosterBuscar" placeholder="Buscar por nombre o CI" autocomplete="off" aria-label="Buscar estudiante">
+            </label>
+            <div class="chips" id="rosterFiltros" role="group" aria-label="Filtrar por estado">
+              <button type="button" class="chip-f is-on" data-f="todos">Todos <b id="cTodos">0</b></button>
+              <button type="button" class="chip-f" data-f="ok">Presentes <b id="cOk">0</b></button>
+              <button type="button" class="chip-f" data-f="tarde">Retrasos <b id="cLate">0</b></button>
+              <button type="button" class="chip-f" data-f="falta" id="chipFalta">Pendientes <b id="cMiss">0</b></button>
+            </div>
+          </div>
+
+          <ul class="roster" id="rosterLista"></ul>
+          <div class="empty" id="rosterVacio">Selecciona una materia para cargar la lista.</div>
+
+          <details class="manual">
+            <summary>Registro manual por CI</summary>
+            <p>Si el carnet está dañado, escribe el CI del estudiante.</p>
+            <form class="manual__form" id="formManual" autocomplete="off">
+              <input class="input" id="manualCodigo" placeholder="CI del estudiante" inputmode="numeric" required>
+              <button class="btn btn--primary" type="submit">Registrar</button>
+            </form>
+          </details>
+        </section>
+      </div>
     </div>
 
-    <!-- REGISTROS DE HOY -->
+    <!-- ACTIVIDAD -->
     <section class="card log">
       <header class="log__head">
         <div>
-          <h2>Registros de hoy</h2>
+          <h2>Actividad de hoy</h2>
           <p id="logResumen">Aún no hay registros.</p>
-        </div>
-        <div class="log__stats">
-          <span class="badge badge--ok" id="stOk">0 presentes</span>
-          <span class="badge badge--out" id="stNo">0 rechazados</span>
         </div>
       </header>
       <ul class="log__list" id="logLista"></ul>
-      <div class="log__empty" id="logVacio">Los registros aparecerán aquí.</div>
+      <div class="empty" id="logVacio">Los registros aparecerán aquí.</div>
     </section>
   </main>
 

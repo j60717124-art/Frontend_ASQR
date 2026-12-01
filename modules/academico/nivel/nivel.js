@@ -1,4 +1,4 @@
-// MÓDULO · NIVEL
+// MÓDULO  NIVEL
 
 const estado = { lista: [], pagina: 1 };
 const POR_PAGINA = 10;
@@ -31,7 +31,6 @@ function pintar() {
   const visibles = lista.slice(inicio, inicio + POR_PAGINA);
 
   $("vacio").hidden = lista.length > 0;
-
   $("tbody").innerHTML = visibles.map(n => `
     <tr>
       <td data-label="Nivel">
@@ -48,7 +47,6 @@ function pintar() {
         </div>
       </td>
     </tr>`).join("");
-
   $("pager").hidden = lista.length <= POR_PAGINA;
   $("pagerInfo").textContent = `${inicio + 1}–${inicio + visibles.length} de ${lista.length}`;
   $("btnPrev").disabled = estado.pagina <= 1;
@@ -60,8 +58,6 @@ function pintar() {
 // FORMULARIO
 const dlg = $("dlgNivel");
 const form = $("formNivel");
-
-// Errores del backend que se muestran junto al campo correspondiente
 const REGLAS_ERROR = [[/descripci/i, "descripcion"], [/nivel/i, "nivel"]];
 function contadores() {
   $("cntNivel").textContent = `${$("nivel").value.length}/22`;
@@ -182,7 +178,6 @@ $("btnNuevo").addEventListener("click", () => abrirFormulario(null));
 $("fBuscar").addEventListener("input", () => { estado.pagina = 1; pintar(); });
 $("btnPrev").addEventListener("click", () => { estado.pagina--; pintar(); });
 $("btnNext").addEventListener("click", () => { estado.pagina++; pintar(); });
-
 document.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("mousedown", (e) => { if (e.target === d) d.close(); }));
 

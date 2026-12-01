@@ -1,6 +1,5 @@
-/* CONFIGURACIÓN · GEOCERCA (Conectado al Backend) */
+// MÓDULO DE CONFIGURACIÓN DE GEOCERCA
 
-// Valores iniciales mientras no exista una configuración guardada (el backend los crea si no existen)
 const DEFAULTS = {
   latitud_referencia: -17.3935,
   longitud_referencia: -66.157,
@@ -10,7 +9,6 @@ const DEFAULTS = {
 
 const RADIOS = [50, 100, 120, 200, 300, 500];
 const INTERVALOS = [15, 30, 60, 120, 300];
-
 const normalizarRegistro = (r) => ({
   idconfiguracion_geocerca: r.idconfiguracion_geocerca ?? 1,
   latitud_referencia: Number(r.latitud_referencia),
@@ -222,7 +220,7 @@ function aplicarValores(v) {
   refrescar();
 }
 
-/* VALIDACIÓN Y GUARDADO (CONECTADO AL BACKEND) */
+// VALIDACIÓN Y GUARDADO
 function validar() {
   ["latitud_referencia", "longitud_referencia", "radio_metros", "intervalo_rotacion_segundos"].forEach(limpiarError);
   const { lat, lon, radio, intervalo } = leer();
@@ -265,7 +263,7 @@ $("btnRestablecer").addEventListener("click", () => {
   mostrarInfo(estado.guardado ? "Se restauraron los valores guardados" : "Se restauraron los valores iniciales");
 });
 
-/* EVENTOS */
+// EVENTOS
 ["latitud_referencia", "longitud_referencia"].forEach(id => {
   $(id).addEventListener("input", () => { limpiarError(id); actualizarMapaDesdeCampos(); refrescar(); });
   $(id).addEventListener("change", () => {
@@ -283,10 +281,8 @@ $("radio_metros").addEventListener("input", () => {
   refrescar();
 });
 $("radio_metros").addEventListener("change", () => { if (radioValido(parseEntero($("radio_metros").value))) encuadrar(true); });
-
 $("radioRange").addEventListener("input", (e) => fijarRadio(Number(e.target.value)));
 $("radioRange").addEventListener("change", () => encuadrar(true));
-
 $("intervalo_rotacion_segundos").addEventListener("input", () => {
   const v = parseEntero($("intervalo_rotacion_segundos").value);
   limpiarError("intervalo_rotacion_segundos");
@@ -295,7 +291,6 @@ $("intervalo_rotacion_segundos").addEventListener("input", () => {
   refrescar();
 });
 $("intervaloRange").addEventListener("input", (e) => fijarIntervalo(Number(e.target.value)));
-
 crearChips($("chipsRadio"), RADIOS, (v) => `${v} m`, (v) => fijarRadio(v, { encuadrarMapa: true }));
 crearChips($("chipsIntervalo"), INTERVALOS, fmtDuracion, fijarIntervalo);
 
@@ -319,7 +314,6 @@ $("btnUbicacion").addEventListener("click", () => {
   );
 });
 
-/* INICIO Y CARGA DE DATOS DESDE EL BACKEND */
 async function cargarConfiguracion() {
   try {
     const datos = await apiGet('/configuracion-geocerca');

@@ -1,4 +1,4 @@
-/* MÓDULO · QR DE ESTUDIANTES */
+/* MÓDULO QR DE ESTUDIANTES */
 
 .sr-only {
   position: absolute;
@@ -482,7 +482,7 @@ input[type="checkbox"] {
   print-color-adjust: exact;
   break-inside: avoid;
   page-break-inside: avoid;
-  box-shadow: 0 10px 30px rgba(0,0,0,.08); /* Sombra solo visible en pantalla */
+  box-shadow: 0 10px 30px rgba(0,0,0,.08);
 }
 
 .idcard__head {

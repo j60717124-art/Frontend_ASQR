@@ -1,4 +1,4 @@
-// MÓDULO · GESTIÓN ACADÉMICA
+// MÓDULO GESTIÓN ACADÉMICA
 
 const estado = { lista: [], pagina: 1 };
 const POR_PAGINA = 10;
@@ -196,7 +196,7 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
-// ACCIONES DE FILA (CORREGIDO: Usando String para evitar fallos de tipo)
+// ACCIONES DE FILA
 let idEliminar = null;
 
 $("tbody").addEventListener("click", (e) => {

@@ -1,4 +1,4 @@
-// MÓDULO · ESTUDIANTES
+// MÓDULO  ESTUDIANTES
 
 const estado = { lista: [], pagina: 1 };
 const POR_PAGINA = 10;
@@ -12,7 +12,6 @@ const iniciales = (e) => (e.nombres.trim()[0] + e.apellidos.trim()[0]).toUpperCa
 const nombreCompleto = (e) => `${e.apellidos}, ${e.nombres}`;
 const fmtFecha = formatearFecha;
 const fmtFechaHora = formatearFechaHora;
-
 const COLORES = [
   "linear-gradient(135deg, var(--secondary-500), var(--secondary-700))",
   "linear-gradient(135deg, var(--tertiary-500), var(--tertiary-600))",
@@ -51,7 +50,6 @@ function pintar() {
   const visibles = lista.slice(inicio, inicio + POR_PAGINA);
 
   $("vacio").hidden = lista.length > 0;
-
   $("tbody").innerHTML = visibles.map(e => `
     <tr>
       <td data-label="Estudiante">
@@ -70,7 +68,6 @@ function pintar() {
         </div>
       </td>
     </tr>`).join("");
-
   $("pager").hidden = lista.length <= POR_PAGINA;
   $("pagerInfo").textContent = `${inicio + 1}–${inicio + visibles.length} de ${lista.length}`;
   $("btnPrev").disabled = estado.pagina <= 1;

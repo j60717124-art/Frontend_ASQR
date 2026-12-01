@@ -1,4 +1,4 @@
-// MÓDULO · REPORTES
+// MÓDULO REPORTES
 
 const estado = {
   tipo: 'estudiantes',
@@ -28,16 +28,12 @@ async function cargarCatalogos() {
 
   const fallo = [materias, estudiantes, docentes].find(r => r.status === "rejected");
   if (fallo) mostrarError(fallo.reason, "No se pudieron cargar los filtros (materias, estudiantes o docentes).");
-
   $("filtroMateria").innerHTML = '<option value="">Todas las materias</option>' +
     estado.materias.map(m => `<option value="${m.idmateria}">${escapar(m.nombre_materia)}</option>`).join("");
-
   $("filtroEstudiante").innerHTML = '<option value="">Todos los estudiantes</option>' +
     estado.estudiantes.map(e => `<option value="${e.idestudiante}">${escapar(e.apellidos)}, ${escapar(e.nombres)}</option>`).join("");
-
   $("filtroDocente").innerHTML = '<option value="">Todos los docentes</option>' +
     estado.docentes.map(d => `<option value="${d.iddocente}">${escapar(d.apellidos)}, ${escapar(d.nombres)}</option>`).join("");
-
   if (!esAdmin()) {
     const opt = $("tipoReporte").querySelector('option[value="docentes"]');
     if (opt) opt.remove();

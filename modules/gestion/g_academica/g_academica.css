@@ -1,4 +1,4 @@
-/* MÓDULO · GESTIÓN ACADÉMICA*/
+/* MÓDULO  GESTIÓN ACADÉMICA*/
 
 .sr-only {
   position: absolute;
@@ -590,7 +590,7 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  max-width: 320px; /* Evita que el nombre largo empuje la tabla */
+  max-width: 320px;
 }
 .term__ico {
   width: 38px;
@@ -611,7 +611,7 @@
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis; /* Corta el texto con "..." si es muy largo */
+  text-overflow: ellipsis;
 }
 .badge--next {
   background: var(--accent-soft);
@@ -653,6 +653,6 @@
   width: 50%;
  }
   .term {
-    max-width: 100%; /* En móviles puede ocupar todo el ancho */
+    max-width: 100%;
   }
 }

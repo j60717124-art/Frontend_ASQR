@@ -1,4 +1,4 @@
-// MÓDULO · PARALELO
+// MÓDULO  PARALELO
 
 const LETRAS_SUGERIDAS = ["A", "B", "C", "D", "E", "F"];
 const estado = { paralelos: [], cursos: [], niveles: [], colegios: [], pagina: 1 };
@@ -105,8 +105,6 @@ function llenarCombos() {
 // FORMULARIO
 const dlg = $("dlgParalelo");
 const form = $("formParalelo");
-
-// Errores del backend que se muestran junto al campo correspondiente
 const REGLAS_ERROR = [[/ya tiene un paralelo|nombre del paralelo/i, "nombre"], [/curso/i, "curso_idcurso"]];
 
 function limpiarErrores() {
@@ -209,7 +207,7 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
-// ACCIONES DE FILA (CORREGIDO)
+// ACCIONES DE FILA
 let idEliminar = null;
 
 $("tbody").addEventListener("click", (e) => {

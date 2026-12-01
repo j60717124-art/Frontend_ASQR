@@ -482,15 +482,15 @@
   align-items: center;
 }
 .pass .input {
-  padding-right: 48px; /* Espacio para nuestro botón */
+  padding-right: 48px;
 }
 .pass .input::-ms-reveal,
 .pass .input::-ms-clear {
-  display: none; /* Oculta el ojo nativo de Microsoft Edge/IE */
+  display: none;
 }
 .pass .input::-webkit-search-cancel-button,
 .pass .input::-webkit-clear-button {
-  display: none; /* Oculta la X nativa de Webkit */
+  display: none;
 }
 .pass .icon-btn {
   position: absolute;
@@ -507,7 +507,7 @@
   color: var(--text);
 }
 .pass .icon-btn:focus {
-  outline: none; /* Quita el borde azul molesto al hacer clic */
+  outline: none;
 }
 
 .adv {

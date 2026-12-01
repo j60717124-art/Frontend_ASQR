@@ -1,4 +1,4 @@
-// MÓDULO · ASIGNACIÓN
+// MÓDULO ASIGNACIÓN
 
 const DIAS = ["LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO"];
 const ETIQUETA_DIA = { LUNES: "Lunes", MARTES: "Martes", MIERCOLES: "Miércoles", JUEVES: "Jueves", VIERNES: "Viernes", SABADO: "Sábado" };
@@ -18,22 +18,22 @@ const hhmm = (t) => String(t).slice(0, 5);
 const aSQL = (t) => (String(t).length === 5 ? `${t}:00` : String(t));
 const fechaLocal = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
 const fmtFecha = (iso) => fechaLocal(iso).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
-const est = (id) => estado.estudiantes.find(e => e.idestudiante === id);
-const par = (id) => estado.paralelos.find(p => p.idparalelo === id);
-const ges = (id) => estado.gestiones.find(g => g.idgestion_academica === id);
-const hor = (id) => estado.horarios.find(h => h.idhorario === id);
-const cur = (id) => estado.cursos.find(c => c.idcurso === id);
-const niv = (id) => estado.niveles.find(n => n.idnivel === id);
+const est = (id) => estado.estudiantes.find(e => String(e.idestudiante) === String(id));
+const par = (id) => estado.paralelos.find(p => String(p.idparalelo) === String(id));
+const ges = (id) => estado.gestiones.find(g => String(g.idgestion_academica) === String(id));
+const hor = (id) => estado.horarios.find(h => String(h.idhorario) === String(id));
+const cur = (id) => estado.cursos.find(c => String(c.idcurso) === String(id));
+const niv = (id) => estado.niveles.find(n => String(n.idnivel) === String(id));
 const nombreEst = (e) => (e ? `${e.apellidos}, ${e.nombres}` : "Estudiante no encontrado");
 const iniciales = (e) => (e ? (e.nombres.trim()[0] + e.apellidos.trim()[0]).toUpperCase() : "?");
 const nombreMateriaDe = (h) => h.nombre_materia || nombreMateria(h.materia_idmateria);
 const nombreAulaDe = (h) => h.aula_nombre || nombreAula(h.aula_idaula);
-const nombreMateria = (id) => estado.materias.find(m => m.idmateria === id)?.nombre_materia ?? "Materia no encontrada";
-const nombreAula = (id) => estado.aulas.find(a => a.idaula === id)?.nombre ?? "Aula no encontrada";
+const nombreMateria = (id) => estado.materias.find(m => String(m.idmateria) === String(id))?.nombre_materia ?? "Materia no encontrada";
+const nombreAula = (id) => estado.aulas.find(a => String(a.idaula) === String(id))?.nombre ?? "Aula no encontrada";
 const nombreNivel = (id) => niv(id)?.nivel ?? "Sin nivel";
 const cursoDe = (idParalelo) => cur(par(idParalelo)?.curso_idcurso);
 const etiquetaParalelo = (idParalelo) => { const p = par(idParalelo), c = cursoDe(idParalelo); return p ? `${c?.nombre ?? "?"} ${p.nombre}` : "Paralelo no encontrado"; };
-const ordenNivel = (id) => { const i = estado.niveles.findIndex(n => n.idnivel === id); return i < 0 ? 999 : i; };
+const ordenNivel = (id) => { const i = estado.niveles.findIndex(n => String(n.idnivel) === String(id)); return i < 0 ? 999 : i; };
 const etiquetaHorario = (h) => `${nombreMateriaDe(h)} · ${nombreDia(h.dia).slice(0, 3)} ${hhmm(h.hora_inicio)}–${hhmm(h.hora_fin)}`;
 const solapan = (a, b) => a.dia === b.dia && aSQL(a.hora_inicio) < aSQL(b.hora_fin) && aSQL(b.hora_inicio) < aSQL(a.hora_fin);
 const hoy = () => diaISO(0);
@@ -51,7 +51,7 @@ const ICO = {
   edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   del: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>'
 };
-const icono = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
+const icono = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none" aria-hidden="true">${ICO[n]}</svg>`;
 
 // LISTADO
 function filtradas() {
@@ -69,8 +69,8 @@ function filtradas() {
       const ha = hor(a.horario_idhorario), hb = hor(b.horario_idhorario);
       return (ea?.apellidos ?? "").localeCompare(eb?.apellidos ?? "", "es") ||
              (ea?.nombres ?? "").localeCompare(eb?.nombres ?? "", "es") ||
-             DIAS.indexOf(ha?.dia) - DIAS.indexOf(hb?.dia) ||
-             aSQL(ha?.hora_inicio ?? "").localeCompare(aSQL(hb?.hora_inicio ?? ""));
+              DIAS.indexOf(ha?.dia) - DIAS.indexOf(hb?.dia) ||
+              aSQL(ha?.hora_inicio ?? "").localeCompare(aSQL(hb?.hora_inicio ?? ""));
     });
 }
 
@@ -82,7 +82,6 @@ function pintar() {
   const visibles = todas.slice(inicio, inicio + POR_PAGINA);
 
   $("vacio").hidden = todas.length > 0;
-
   $("tbody").innerHTML = visibles.map(a => {
     const e = est(a.estudiante_idestudiante), h = hor(a.horario_idhorario), g = ges(a.gestion_academica_idgestion_academica), c = cursoDe(a.paralelo_idparalelo);
     return `
@@ -103,19 +102,19 @@ function pintar() {
       <td data-label="Asignado" class="muted">${fmtFecha(a.fecha_asignacion)}</td>
       <td>
         <div class="row-actions">
+          <button class="icon-btn" data-accion="editar" data-id="${a.idasignacion}" title="Editar" aria-label="Editar asignación de ${escapar(nombreEst(e))}">${icono("edit")}</button>
           <button class="icon-btn icon-btn--danger" data-accion="eliminar" data-id="${a.idasignacion}" title="Eliminar" aria-label="Eliminar asignación de ${escapar(nombreEst(e))}">${icono("del")}</button>
         </div>
       </td>
     </tr>`;
   }).join("");
-
   $("pager").hidden = todas.length <= POR_PAGINA;
   $("pagerInfo").textContent = `${inicio + 1}–${inicio + visibles.length} de ${todas.length}`;
   $("btnPrev").disabled = estado.pagina <= 1;
   $("btnNext").disabled = estado.pagina >= paginas;
 
   const total = estado.asignaciones.length;
-  const alumnos = new Set(estado.asignaciones.map(a => a.estudiante_idestudiante)).size;
+  const alumnos = new Set(estado.asignaciones.map(a => String(a.estudiante_idestudiante))).size;
   $("resumen").textContent = `${total} ${total === 1 ? "asignación" : "asignaciones"} · ${alumnos} ${alumnos === 1 ? "estudiante" : "estudiantes"}`;
 }
 
@@ -123,7 +122,7 @@ function pintar() {
 function opcionesParalelos() {
   return estado.niveles.map(n => {
     const items = estado.paralelos
-      .filter(p => cursoDe(p.idparalelo)?.nivel_idnivel === n.idnivel)
+      .filter(p => String(cursoDe(p.idparalelo)?.nivel_idnivel) === String(n.idnivel))
       .sort((a, b) => etiquetaParalelo(a.idparalelo).localeCompare(etiquetaParalelo(b.idparalelo), "es", { numeric: true }));
     return items.length ? `<optgroup label="${escapar(n.nivel)}">${items.map(p => `<option value="${p.idparalelo}">${escapar(etiquetaParalelo(p.idparalelo))}</option>`).join("")}</optgroup>` : "";
   }).join("");
@@ -133,12 +132,10 @@ function llenarCombos() {
   const gestiones = estado.gestiones.slice().sort((a, b) => b.fecha_inicio.localeCompare(a.fecha_inicio));
   const optGes = gestiones.map(g => `<option value="${g.idgestion_academica}">${escapar(g.nombre)}</option>`).join("");
   const optPar = opcionesParalelos();
-
   $("gestion_academica_idgestion_academica").innerHTML = '<option value="">Selecciona una gestión</option>' + optGes;
   $("paralelo_idparalelo").innerHTML = '<option value="">Selecciona un paralelo</option>' + optPar;
   $("fGestion").innerHTML = '<option value="">Todas las gestiones</option>' + optGes;
   $("fParalelo").innerHTML = '<option value="">Todos los paralelos</option>' + optPar;
-
   const hs = estado.horarios.slice().sort((a, b) => DIAS.indexOf(a.dia) - DIAS.indexOf(b.dia) || aSQL(a.hora_inicio).localeCompare(aSQL(b.hora_inicio)));
   $("horario_idhorario").innerHTML = '<option value="">Selecciona un horario</option>' + hs.map(h => `<option value="${h.idhorario}">${escapar(etiquetaHorario(h))}</option>`).join("");
 }
@@ -146,8 +143,6 @@ function llenarCombos() {
 // FORMULARIO
 const dlg = $("dlgAsig");
 const form = $("formAsig");
-
-// Errores del backend que se muestran junto al campo correspondiente
 const REGLAS_ERROR = [
   [/estudiante/i, "estudiante_idestudiante"],
   [/gesti[oó]n/i, "gestion_academica_idgestion_academica"],
@@ -163,10 +158,37 @@ function limpiarErrores() {
 
 function llenarEstudiantes(actualId) {
   const lista = estado.estudiantes
-    .filter(e => e.estado_estudiante === "Activo" || e.idestudiante === actualId)
+    .filter(e => e.estado_estudiante === "Activo" || String(e.idestudiante) === String(actualId))
     .sort((a, b) => a.apellidos.localeCompare(b.apellidos, "es"));
   $("estudiante_idestudiante").innerHTML = '<option value="">Selecciona un estudiante</option>' +
     lista.map(e => `<option value="${e.idestudiante}">${escapar(nombreEst(e))} · CI ${escapar(e.ci)}</option>`).join("");
+}
+
+function buscarChoques(h, incluirSeleccion = true) {
+  const idAsigActual = $("idasignacion").value;
+  const idEst = $("estudiante_idestudiante").value;
+  const idGes = $("gestion_academica_idgestion_academica").value;
+  const delEstudiante = estado.asignaciones.filter(a =>
+    String(a.idasignacion) !== String(idAsigActual) &&
+    String(a.estudiante_idestudiante) === String(idEst) &&
+    (!idGes || String(a.gestion_academica_idgestion_academica) === String(idGes))
+  );
+
+  for (const a of delEstudiante) {
+    const hx = hor(a.horario_idhorario);
+    if (!hx) continue;
+    if (String(hx.idhorario) === String(h.idhorario)) return { tipo: "Estudiante", detalle: "ya está asignado a este horario" };
+    if (solapan(hx, h)) return { tipo: "Estudiante", detalle: etiquetaHorario(hx) };
+  }
+
+  if (incluirSeleccion && !esEdicion()) {
+    for (const id of estado.checks) {
+      if (String(id) === String(h.idhorario)) continue;
+      const hx = hor(id);
+      if (hx && solapan(hx, h)) return { tipo: "selección", detalle: etiquetaHorario(hx) };
+    }
+  }
+  return null;
 }
 
 function pintarChecks() {
@@ -180,27 +202,20 @@ function pintarChecks() {
     return;
   }
 
-  const existentes = estado.asignaciones.filter(a => a.estudiante_idestudiante === idEst && a.gestion_academica_idgestion_academica === idGes);
-  const hExist = existentes.map(a => hor(a.horario_idhorario)).filter(Boolean);
-  const yaIds = new Set(existentes.map(a => a.horario_idhorario));
   const ordenados = estado.horarios.slice().sort((a, b) => DIAS.indexOf(a.dia) - DIAS.indexOf(b.dia) || aSQL(a.hora_inicio).localeCompare(aSQL(b.hora_inicio)));
   [...estado.checks].forEach(id => {
     const h = hor(id);
-    if (!h || yaIds.has(id) || hExist.some(x => solapan(x, h))) estado.checks.delete(id);
+    if (!h || buscarChoques(h, false)) estado.checks.delete(id);
   });
-  const seleccion = [...estado.checks].map(hor);
 
   let html = "", diaActual = "";
   ordenados.forEach(h => {
-    const marcado = estado.checks.has(h.idhorario);
+    const marcado = estado.checks.has(String(h.idhorario));
+    const choque = buscarChoques(h);
+
     let motivo = "";
-    if (yaIds.has(h.idhorario)) motivo = "Ya asignado en esta gestión";
-    else {
-      const c1 = hExist.find(x => solapan(x, h));
-      const c2 = !marcado && seleccion.find(x => x.idhorario !== h.idhorario && solapan(x, h));
-      if (c1) motivo = `Cruce con ${etiquetaHorario(c1)}`;
-      else if (c2) motivo = `Cruce con ${etiquetaHorario(c2)} (seleccionado)`;
-    }
+    if (choque) motivo = `Cruce con ${choque.tipo}: ${choque.detalle}`;
+
     if (h.dia !== diaActual) { diaActual = h.dia; html += `<div class="hday">${escapar(nombreDia(h.dia))}</div>`; }
     html += `
       <label class="hitem${motivo ? " is-disabled" : ""}">
@@ -209,6 +224,37 @@ function pintarChecks() {
       </label>`;
   });
   caja.innerHTML = html || '<div class="hbox-empty">Aún no hay horarios registrados.</div>';
+
+  const n = estado.checks.size;
+  $("hintHor").textContent = n ? `${n} ${n === 1 ? "horario seleccionado" : "horarios seleccionados"}` : "";
+}
+
+function actualizarChecksVisuales() {
+  const idEst = Number($("estudiante_idestudiante").value);
+  const idGes = Number($("gestion_academica_idgestion_academica").value);
+  if (!idEst || !idGes) return;
+  const caja = $("horarioChecks");
+  const items = caja.querySelectorAll(".hitem");
+
+  items.forEach(label => {
+    const chk = label.querySelector("input");
+    const idHor = chk.dataset.hor;
+    const h = hor(idHor);
+    const choque = buscarChoques(h);
+    let motivo = choque ? `Cruce con ${choque.tipo}: ${choque.detalle}` : "";
+    label.classList.toggle("is-disabled", !!motivo);
+    chk.disabled = !!motivo;
+
+    if (motivo) {
+      chk.checked = false;
+      estado.checks.delete(String(h.idhorario));
+    } else {
+      chk.checked = estado.checks.has(String(h.idhorario));
+    }
+
+    const small = label.querySelector(".hitem__info small");
+    if (small) small.textContent = motivo ? motivo : nombreAulaDe(h);
+  });
 
   const n = estado.checks.size;
   $("hintHor").textContent = n ? `${n} ${n === 1 ? "horario seleccionado" : "horarios seleccionados"}` : "";
@@ -239,7 +285,10 @@ function abrirFormulario(a = null) {
   $("horario_idhorario").hidden = !editando;
   $("lblHorario").textContent = editando ? "Horario" : "Horarios";
   $("lblHorario").setAttribute("for", editando ? "horario_idhorario" : "");
-  if (editando) $("horario_idhorario").value = a.horario_idhorario; else pintarChecks();
+
+  if (editando) $("horario_idhorario").value = a.horario_idhorario;
+  else pintarChecks();
+
   pintarHintGestion();
   dlg.showModal();
   $("estudiante_idestudiante").focus();
@@ -265,40 +314,45 @@ function validar() {
   if (esEdicion()) {
     const idHor = Number($("horario_idhorario").value);
     if (!idHor) { marcarError("horarios", "Selecciona el horario."); ok = false; }
-    else if (idEst && idGes) {
+    else {
       const h = hor(idHor);
-      const otras = estado.asignaciones.filter(x => x.idasignacion !== idAsig && x.estudiante_idestudiante === idEst && x.gestion_academica_idgestion_academica === idGes);
-      if (otras.some(x => x.horario_idhorario === idHor)) { marcarError("horarios", "Este estudiante ya tiene ese horario en la gestión."); ok = false; }
-      else {
-        const choque = otras.map(x => hor(x.horario_idhorario)).find(x => x && solapan(x, h));
-        if (choque) { marcarError("horarios", `Cruce con ${etiquetaHorario(choque)}.`); ok = false; }
-      }
+      const choque = buscarChoques(h);
+      if (choque) { marcarError("horarios", `Cruce con ${choque.tipo}: ${choque.detalle}`); ok = false; }
     }
   } else if (!estado.checks.size) {
     marcarError("horarios", "Marca al menos un horario."); ok = false;
+  } else {
+    const hs = [...estado.checks].map(hor).filter(Boolean);
+    for (const h of hs) {
+      const choque = buscarChoques(h, true) || buscarChoques(h, false);
+      if (choque) { marcarError("horarios", `Cruce con ${choque.tipo}: ${choque.detalle}`); ok = false; break; }
+    }
   }
   return ok;
 }
 
 ["estudiante_idestudiante", "gestion_academica_idgestion_academica"].forEach(id =>
   $(id).addEventListener("change", () => { if (!esEdicion()) pintarChecks(); pintarHintGestion(); }));
-
 $("horarioChecks").addEventListener("change", (e) => {
   const c = e.target.closest("[data-hor]");
   if (!c) return;
-  const id = Number(c.dataset.hor);
-  c.checked ? estado.checks.add(id) : estado.checks.delete(id);
+  const id = String(c.dataset.hor);
+
+  if (c.checked) estado.checks.add(id);
+  else estado.checks.delete(id);
+
   $("horarioChecks").classList.remove("is-invalid");
   form.querySelector('[data-err="horarios"]').textContent = "";
-  pintarChecks();
+  actualizarChecksVisuales();
 });
 
 // GUARDAR
-
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!validar()) { form.querySelector(".is-invalid")?.focus(); return; }
 
+  const id = $("idasignacion").value;
+  const editando = !!id;
   const base = {
     fecha_asignacion: $("fecha_asignacion").value,
     paralelo_idparalelo: Number($("paralelo_idparalelo").value),
@@ -306,12 +360,31 @@ form.addEventListener("submit", async (e) => {
     estudiante_idestudiante: Number($("estudiante_idestudiante").value)
   };
 
+  setCargando($("btnGuardar"), true, "Guardando…");
+
+  if (editando) {
+    // Si es edición, solo actualizamos 1
+    const payload = { ...base, horario_idhorario: Number($("horario_idhorario").value) };
+    try {
+      await apiPut(`/asignaciones/${id}`, payload);
+      estado.asignaciones = await apiGet('/asignaciones');
+      pintar();
+      dlg.close();
+      mostrarExito("Asignación actualizada correctamente");
+    } catch (err) {
+      errorFormulario(form, err, REGLAS_ERROR, "No se pudo actualizar la asignación.");
+    } finally {
+      setCargando($("btnGuardar"), false);
+    }
+    return;
+  }
+
+  // Si es nueva, creamos las marcadas
   const ids = [...estado.checks];
   let creadas = 0;
   const avisosInscripcion = [];
   let errorFatal = null;
 
-  setCargando($("btnGuardar"), true, "Guardando…");
   try {
     for (const idHor of ids) {
       await apiPost('/asignaciones', { ...base, horario_idhorario: idHor });
@@ -319,7 +392,6 @@ form.addEventListener("submit", async (e) => {
       try {
         await apiPost('/inscripciones', { horario_idhorario: idHor, estudiante_idestudiante: base.estudiante_idestudiante });
       } catch (errIns) {
-        // "ya está inscrito" no es un problema; cualquier otro motivo se avisa
         if (!/ya está inscrito/i.test(errIns.message || "")) avisosInscripcion.push(mensajeDeError(errIns));
       }
     }
@@ -327,7 +399,6 @@ form.addEventListener("submit", async (e) => {
     errorFatal = err;
   }
 
-  // Refrescar siempre para ver qué quedó guardado
   try { estado.asignaciones = await apiGet('/asignaciones'); } catch (errCarga) { mostrarError(errCarga, "No se pudo actualizar la lista."); }
   pintar();
   setCargando($("btnGuardar"), false);
@@ -352,9 +423,9 @@ let idEliminar = null;
 $("tbody").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-accion]");
   if (!btn) return;
-  const a = estado.asignaciones.find(x => x.idasignacion === Number(btn.dataset.id));
+  const a = estado.asignaciones.find(x => String(x.idasignacion) === String(btn.dataset.id));
   if (!a) return;
-
+  if (btn.dataset.accion === "editar") abrirFormulario(a);
   if (btn.dataset.accion === "eliminar") {
     const h = hor(a.horario_idhorario);
     idEliminar = a.idasignacion;
@@ -385,7 +456,6 @@ $("btnNueva").addEventListener("click", () => abrirFormulario(null));
 ["fBuscar", "fGestion", "fParalelo"].forEach(id => $(id).addEventListener("input", () => { estado.pagina = 1; pintar(); }));
 $("btnPrev").addEventListener("click", () => { estado.pagina--; pintar(); });
 $("btnNext").addEventListener("click", () => { estado.pagina++; pintar(); });
-
 document.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("mousedown", (e) => { if (e.target === d) d.close(); }));
 

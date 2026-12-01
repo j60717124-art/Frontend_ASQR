@@ -1,4 +1,4 @@
-// MÓDULO · MATERIA
+// MÓDULO  MATERIA
 
 const estado = { lista: [], pagina: 1 };
 const POR_PAGINA = 10;
@@ -31,7 +31,6 @@ function pintar() {
   const visibles = lista.slice(inicio, inicio + POR_PAGINA);
 
   $("vacio").hidden = lista.length > 0;
-
   $("tbody").innerHTML = visibles.map(m => `
     <tr>
       <td data-label="Materia">
@@ -48,7 +47,6 @@ function pintar() {
         </div>
       </td>
     </tr>`).join("");
-
   $("pager").hidden = lista.length <= POR_PAGINA;
   $("pagerInfo").textContent = `${inicio + 1}–${inicio + visibles.length} de ${lista.length}`;
   $("btnPrev").disabled = estado.pagina <= 1;
@@ -61,8 +59,6 @@ function pintar() {
 // FORMULARIO
 const dlg = $("dlgMateria");
 const form = $("formMateria");
-
-// Errores del backend que se muestran junto al campo correspondiente
 const REGLAS_ERROR = [[/descripci/i, "descripcion"], [/materia/i, "nombre_materia"]];
 
 function contadores() {

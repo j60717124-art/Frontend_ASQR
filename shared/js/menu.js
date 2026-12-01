@@ -208,13 +208,18 @@ function configurarNavegacion(menuItems) {
   const ball = document.getElementById("navBall");
   const ballCore = document.getElementById("ballCore");
   const dropdown = document.getElementById("navDropdown");
-  const paginaActual = window.location.pathname.split("/").pop() || "inicio.html";
+
+  // ✅ FIX: comparar la ruta completa, no solo el nombre del archivo
+  // (evita colisiones como "estudiante.html" vs "qr_estudiante.html")
+  const paginaActual = window.location.pathname;
+
   const items = [];
   let restIndex = 0;
   let currentIndex = 0;
   let openIndex = null;
   let pinned = false;
   let closeTimer = null;
+  let paginaEncontrada = false; // ✅ FIX: solo el primer match define el descanso
 
   menuItems.forEach((data, i) => {
     const li = document.createElement("li");
@@ -224,20 +229,24 @@ function configurarNavegacion(menuItems) {
     el.className = "topnav__link";
     el.setAttribute("aria-label", data.title);
 
+    // ✅ FIX: comparación exacta de ruta completa
+    const esPaginaActual = data.submenu
+      ? data.submenu.some(s => s.link === paginaActual)
+      : data.link === paginaActual;
+
     if (data.submenu) {
       el.type = "button";
       el.setAttribute("aria-haspopup", "true");
       el.setAttribute("aria-expanded", "false");
-      if (data.submenu.some(s => s.link.endsWith(paginaActual))) {
-        restIndex = i;
-        li.classList.add("is-page");
-      }
     } else {
       el.href = data.link;
-      if (data.link.endsWith(paginaActual)) {
-        restIndex = i;
-        li.classList.add("is-page");
-      }
+    }
+
+    // ✅ FIX: solo el primer ítem coincidente se queda como "descanso"
+    if (!paginaEncontrada && esPaginaActual) {
+      restIndex = i;
+      li.classList.add("is-page");
+      paginaEncontrada = true;
     }
 
     el.innerHTML = `
@@ -296,7 +305,7 @@ function configurarNavegacion(menuItems) {
       <div class="topnav__dropdown-title">${data.title}</div>
       <div class="topnav__dropdown-list">
         ${data.submenu.map(s => `
-          <a class="submenu-item${s.link.endsWith(paginaActual) ? " active" : ""}" href="${s.link}" role="menuitem">${s.title}</a>
+          <a class="submenu-item${s.link === paginaActual ? " active" : ""}" href="${s.link}" role="menuitem">${s.title}</a>
         `).join("")}
       </div>
     `;

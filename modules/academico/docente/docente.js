@@ -1,4 +1,4 @@
-/* MÓDULO · DOCENTES (Conectado al Backend) */
+// MÓDULO  DOCENTES
 
 const estado = { lista: [], pagina: 1 };
 const POR_PAGINA = 10;
@@ -45,7 +45,6 @@ function pintar() {
   const visibles = lista.slice(inicio, inicio + POR_PAGINA);
 
   $("vacio").hidden = lista.length > 0;
-
   $("tbody").innerHTML = visibles.map(d => {
     return `
     <tr>
@@ -69,7 +68,6 @@ function pintar() {
       </td>
     </tr>`;
   }).join("");
-
   $("pager").hidden = lista.length <= POR_PAGINA;
   $("pagerInfo").textContent = `${inicio + 1}–${inicio + visibles.length} de ${lista.length}`;
   $("btnPrev").disabled = estado.pagina <= 1;
@@ -79,7 +77,7 @@ function pintar() {
   $("resumen").textContent = `${total} ${total === 1 ? "docente registrado" : "docentes registrados"}`;
 }
 
-/* ---------- FORMULARIO ---------- */
+// FORMULARIO
 const dlg = $("dlgDoc");
 const form = $("formDoc");
 
@@ -128,7 +126,6 @@ function validar() {
   const id = Number($("iddocente").value) || null;
   const ci = $("ci").value.trim().toUpperCase();
   const editando = !!id;
-
   const reglas = [
     ["nombres", validadores.nombrePersona($("nombres").value, "Los nombres")],
     ["apellidos", validadores.nombrePersona($("apellidos").value, "Los apellidos")],
@@ -210,7 +207,7 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
-// ACCIONES DE FILA (CORREGIDO)
+// ACCIONES DE FILA
 let idEliminar = null;
 
 $("tbody").addEventListener("click", (e) => {

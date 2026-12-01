@@ -1,4 +1,4 @@
-//   MÓDULO · QR DE ESTUDIANTES
+//   MÓDULO QR DE ESTUDIANTES
 const estado = { estudiantes: [], qrs: {}, colegio: "", pagina: 1, seleccion: new Set(), actual: null };
 const POR_PAGINA = 10;
 
@@ -16,7 +16,6 @@ const iniciales = (e) => {
 
 const fFecha = (f) => typeof formatearFecha === 'function' ? formatearFecha(f) : String(f || "").split(' ')[0];
 const fFechaHora = (f) => typeof formatearFechaHora === 'function' ? formatearFechaHora(f) : String(f || "");
-
 const COLORES = [
   "linear-gradient(135deg, #3b82f6, #2563eb)",
   "linear-gradient(135deg, #10b981, #059669)",

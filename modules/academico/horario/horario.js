@@ -1,5 +1,5 @@
-//MÓDULO · HORARIO
-// El backend guarda el día en MAYÚSCULAS y sin tilde (LUNES … SABADO); aquí se traduce solo para mostrarlo
+// MÓDULO  HORARIO
+
 const DIAS = ["LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO"];
 const ETIQUETA_DIA = { LUNES: "Lunes", MARTES: "Martes", MIERCOLES: "Miércoles", JUEVES: "Jueves", VIERNES: "Viernes", SABADO: "Sábado" };
 const nombreDia = (d) => ETIQUETA_DIA[d] ?? d;
@@ -17,23 +17,23 @@ const normalizar = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,
 const hhmm = (t) => String(t).slice(0, 5);
 const aSQL = (t) => (String(t).length === 5 ? `${t}:00` : String(t));
 const rango = (h) => `${hhmm(h.hora_inicio)} – ${hhmm(h.hora_fin)}`;
-const docente = (id) => estado.docentes.find(d => d.iddocente === id);
-const materia = (id) => estado.materias.find(m => m.idmateria === id);
-const aula = (id) => estado.aulas.find(a => a.idaula === id);
-const estudiante = (id) => estado.estudiantes.find(e => e.idestudiante === id);
-const horario = (id) => estado.horarios.find(h => h.idhorario === id);
+const docente = (id) => estado.docentes.find(d => String(d.iddocente) === String(id));
+const materia = (id) => estado.materias.find(m => String(m.idmateria) === String(id));
+const aula = (id) => estado.aulas.find(a => String(a.idaula) === String(id));
+const estudiante = (id) => estado.estudiantes.find(e => String(e.idestudiante) === String(id));
+const horario = (id) => estado.horarios.find(h => String(h.idhorario) === String(id));
 const nombreDocente = (id) => { const d = docente(id); return d ? `${d.apellidos}, ${d.nombres}` : "Docente no encontrado"; };
 const nombreMateria = (id) => materia(id)?.nombre_materia ?? "Materia no encontrada";
 const nombreAula = (id) => aula(id)?.nombre ?? "Aula no encontrada";
-const docDe = (h) => h.docente_nombre || docDe(h);
-const matDe = (h) => h.nombre_materia || matDe(h);
-const aulaDe = (h) => h.aula_nombre || aulaDe(h);
+const docDe = (h) => h.docente_nombre || nombreDocente(h.docente_iddocente);
+const matDe = (h) => h.nombre_materia || nombreMateria(h.materia_idmateria);
+const aulaDe = (h) => h.aula_nombre || nombreAula(h.aula_idaula);
 const nombreEst = (e) => `${e.apellidos}, ${e.nombres}`;
 const inicialesEst = (e) => (e.nombres.trim()[0] + e.apellidos.trim()[0]).toUpperCase();
 const etiqueta = (h) => `${matDe(h)} · ${nombreDia(h.dia).slice(0, 3)} ${rango(h)}`;
 const solapan = (a, b) => a.dia === b.dia && aSQL(a.hora_inicio) < aSQL(b.hora_fin) && aSQL(b.hora_inicio) < aSQL(a.hora_fin);
-const asignadosDe = (idHorario) => estado.asignaciones.filter(a => a.horario_idhorario === idHorario);
-const horariosDeEstudiante = (idEst) => estado.asignaciones.filter(a => a.estudiante_idestudiante === idEst).map(a => horario(a.horario_idhorario)).filter(Boolean);
+const asignadosDe = (idHorario) => estado.asignaciones.filter(a => String(a.horario_idhorario) === String(idHorario));
+const horariosDeEstudiante = (idEst) => estado.asignaciones.filter(a => String(a.estudiante_idestudiante) === String(idEst)).map(a => horario(a.horario_idhorario)).filter(Boolean);
 const COLORES = ["var(--secondary-500)", "var(--tertiary-500)", "var(--cyan-500)", "var(--primary-500)", "var(--secondary-700)", "var(--tertiary-700)"];
 const colorMateria = (id) => COLORES[id % COLORES.length];
 const COLORES_AVATAR = [
@@ -49,7 +49,7 @@ const ICO = {
   users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.5A6 6 0 0 1 21 20"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>'
 };
-const icono = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
+const icono = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none" aria-hidden="true">${ICO[n]}</svg>`;
 
 // FILTROS Y ORDEN
 function filtrados() {
@@ -154,7 +154,6 @@ function llenarCombos() {
 const dlg = $("dlgHorario");
 const form = $("formHorario");
 
-// Errores del backend que se muestran junto al campo correspondiente
 const REGLAS_ERROR = [
   [/hora de fin/i, "hora_fin"],
   [/hora de inicio|se cruza/i, "hora_inicio"],
@@ -214,15 +213,15 @@ function validar() {
   }
   if (!ok) return false;
 
-  const otros = estado.horarios.filter(h => h.idhorario !== id);
-  const choqueDoc = otros.find(h => h.docente_iddocente === candidato.docente_iddocente && solapan(h, candidato));
+  const otros = estado.horarios.filter(h => String(h.idhorario) !== String(id));
+  const choqueDoc = otros.find(h => String(h.docente_iddocente) === String(candidato.docente_iddocente) && solapan(h, candidato));
   if (choqueDoc) { marcarError("docente_iddocente", `Ya tiene clase: ${etiqueta(choqueDoc)}.`); ok = false; }
-  const choqueAula = otros.find(h => h.aula_idaula === candidato.aula_idaula && solapan(h, candidato));
+  const choqueAula = otros.find(h => String(h.aula_idaula) === String(candidato.aula_idaula) && solapan(h, candidato));
   if (choqueAula) { marcarError("aula_idaula", `Aula ocupada: ${etiqueta(choqueAula)}.`); ok = false; }
 
   if (id) {
     const afectados = asignadosDe(id).filter(a =>
-      horariosDeEstudiante(a.estudiante_idestudiante).some(h => h.idhorario !== id && solapan(h, candidato)));
+      horariosDeEstudiante(a.estudiante_idestudiante).some(h => String(h.idhorario) !== String(id) && solapan(h, candidato)));
     if (afectados.length) {
       marcarError("hora_inicio", `${afectados.length} ${afectados.length === 1 ? "estudiante asignado tendría" : "estudiantes asignados tendrían"} otra clase a esa hora.`);
       ok = false;
@@ -316,24 +315,24 @@ function pintarAsignados() {
 
 function candidatos() {
   const h = horario(estado.detalleId);
-  const yaEstan = new Set(asignadosDe(h.idhorario).map(a => a.estudiante_idestudiante));
+  const yaEstan = new Set(asignadosDe(h.idhorario).map(a => String(a.estudiante_idestudiante)));
   const q = normalizar($("addBuscar").value.trim());
   return estado.estudiantes
-    .filter(e => e.estado_estudiante === "Activo" && !yaEstan.has(e.idestudiante) &&
+    .filter(e => e.estado_estudiante === "Activo" && !yaEstan.has(String(e.idestudiante)) &&
       (!q || normalizar(`${e.nombres} ${e.apellidos} ${e.ci}`).includes(q)))
     .sort((a, b) => a.apellidos.localeCompare(b.apellidos, "es"))
-    .map(e => ({ e, choque: horariosDeEstudiante(e.idestudiante).find(x => x.idhorario !== h.idhorario && solapan(x, h)) }));
+    .map(e => ({ e, choque: horariosDeEstudiante(e.idestudiante).find(x => String(x.idhorario) !== String(h.idhorario) && solapan(x, h)) }));
 }
 
 function pintarCandidatos() {
   if ($("detAdd").hidden) return;
   const lista = candidatos();
-  lista.forEach(({ e, choque }) => { if (choque) estado.seleccion.delete(e.idestudiante); });
+  lista.forEach(({ e, choque }) => { if (choque) estado.seleccion.delete(Number(e.idestudiante)); });
 
   $("addLista").innerHTML = lista.length
     ? lista.map(({ e, choque }) => `
       <label class="sitem${choque ? " is-disabled" : ""}">
-        <input type="checkbox" data-pick="${e.idestudiante}" ${choque ? "disabled" : ""} ${estado.seleccion.has(e.idestudiante) ? "checked" : ""}>
+        <input type="checkbox" data-pick="${e.idestudiante}" ${choque ? "disabled" : ""} ${estado.seleccion.has(Number(e.idestudiante)) ? "checked" : ""}>
         <span class="user__avatar" style="background:${COLORES_AVATAR[e.idestudiante % COLORES_AVATAR.length]}">${escapar(inicialesEst(e))}</span>
         <div class="sitem__info"><strong>${escapar(nombreEst(e))}</strong><small>${choque ? `Cruce con ${escapar(etiqueta(choque))}` : `CI ${escapar(e.ci)}`}</small></div>
       </label>`).join("")
@@ -343,10 +342,8 @@ function pintarCandidatos() {
   $("btnAddOk").disabled = n === 0;
   $("btnAddOk").textContent = n ? `Agregar seleccionados (${n})` : "Agregar seleccionados";
 }
-
 $("detBuscar").addEventListener("input", pintarAsignados);
 $("addBuscar").addEventListener("input", pintarCandidatos);
-
 $("btnAgregar").addEventListener("click", () => {
   $("detAdd").hidden = false;
   pintarCandidatos();
@@ -368,15 +365,28 @@ $("addLista").addEventListener("change", (e) => {
 $("btnAddOk").addEventListener("click", async () => {
   const ids = [...estado.seleccion];
   if (!ids.length) return;
-
   const idHorario = estado.detalleId;
   const btn = $("btnAddOk");
   setCargando(btn, true, "Agregando…");
-
   let agregados = 0;
   const errores = [];
 
+  // Releemos las inscripciones para validar con datos frescos
+  try { await cargarInscripciones(); } catch (_) { /* se valida con lo que hay */ }
+  const h = horario(idHorario);
+  const aceptados = [];
+
   for (const idEst of ids) {
+    const e = estudiante(idEst);
+    const nombre = e ? nombreEst(e) : "Estudiante #" + idEst;
+    // 1) Choque con otras clases del estudiante
+    const choque = horariosDeEstudiante(idEst).find(x => String(x.idhorario) !== String(idHorario) && solapan(x, h));
+    if (choque) { errores.push(`${nombre}: cruce con ${etiqueta(choque)}`); continue; }
+    // 2) Choque con otros estudiantes ya aceptados en este mismo lote no aplica (mismo horario), se agrega
+    aceptados.push(idEst);
+  }
+
+  for (const idEst of aceptados) {
     try {
       await apiPost('/inscripciones', { horario_idhorario: idHorario, estudiante_idestudiante: idEst });
       agregados++;
@@ -404,7 +414,7 @@ $("detLista").addEventListener("click", async (e) => {
   if (!b) return;
 
   const idInscripcion = Number(b.dataset.quitar);
-  const ins = estado.asignaciones.find(a => a.idhorario_estudiante === idInscripcion);
+  const ins = estado.asignaciones.find(a => String(a.idhorario_estudiante) === String(idInscripcion));
   const est = ins && estudiante(ins.estudiante_idestudiante);
   const ok = await confirmarAccion(
     `Se quitará a ${est ? nombreEst(est) : "este estudiante"} del horario. Si ya tiene asistencias registradas, el sistema no lo permitirá.`,
@@ -466,9 +476,15 @@ $("btnConfirmarEliminar").addEventListener("click", async () => {
 $("tbody").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-accion]");
   const fila = e.target.closest("tr[data-id]");
-  const h = horario(Number((btn ?? fila)?.dataset.id));
+  const rawId = btn ? btn.dataset.id : (fila ? fila.dataset.id : null);
+  if (!rawId) return;
+  const h = horario(rawId);
   if (!h) return;
-  if (!btn) return abrirDetalle(h.idhorario);
+  if (!btn) {
+    abrirDetalle(h.idhorario);
+    return;
+  }
+
   if (btn.dataset.accion === "estudiantes") abrirDetalle(h.idhorario);
   if (btn.dataset.accion === "editar") abrirFormulario(h);
   if (btn.dataset.accion === "eliminar") pedirEliminar(h);
@@ -476,7 +492,7 @@ $("tbody").addEventListener("click", (e) => {
 
 $("vistaSemana").addEventListener("click", (e) => {
   const b = e.target.closest(".blk");
-  if (b) abrirDetalle(Number(b.dataset.id));
+  if (b) abrirDetalle(b.dataset.id);
 });
 
 $("vLista").addEventListener("click", () => { estado.vista = "lista"; pintar(); });

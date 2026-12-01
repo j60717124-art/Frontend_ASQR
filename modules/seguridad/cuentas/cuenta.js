@@ -6,13 +6,9 @@ const estado = { cuentas: [], roles: [] };
 
 const escapar = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const normalizar = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-// El backend devuelve el nombre del rol en 'rol_nombre'
 const nombreRol = (id) => estado.roles.find(r => String(r.idrol) === String(id))?.nombre_rol ?? "Sin rol";
 const iniciales = (n) => String(n).trim().slice(0, 2).toUpperCase();
 const fmtFecha = formatearFechaHora;
-
-// Una cuenta no se puede borrar ni desactivar a sí misma desde aquí
 const esCuentaPropia = (c) => obtenerCuentaActual()?.idcuenta === c.idcuenta;
 
 //  LISTADO
@@ -228,7 +224,7 @@ $("btnConfirmarEliminar").addEventListener("click", async () => {
 $("btnNueva").addEventListener("click", () => abrirFormulario(null));
 ["fBuscar", "fRol", "fEstado"].forEach(id => $(id).addEventListener("input", pintar));
 
-// Toggle de contraseña (el único que queda)
+// Toggle de contraseña
 $("verClave").addEventListener("click", () => {
   const c = $("clave");
   const ver = c.type === "password";

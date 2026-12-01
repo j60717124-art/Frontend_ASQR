@@ -248,7 +248,7 @@ body {
   display: block;
 }
 
-/* LADO DERECHO: BUSCADOR + HERRAMIENTAS */
+/* LADO DERECHO BUSCADOR + HERRAMIENTAS */
 .topnav__right {
   flex: 1;
   display: flex;
@@ -590,7 +590,7 @@ body {
     font-size: 10.5px;
   }
 
-  /* Lupa visible; el buscador se vuelve un panel bajo la barra */
+  /* Lupa visible/ el buscador se vuelve un panel bajo la barra */
   .topnav__search {
     position: static;
   }
