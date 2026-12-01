@@ -1,4 +1,4 @@
-// MÓDULO  DASHBOARD
+// MÓDULO DASHBOARD
 
 const estado = {
   estudiantes: [],
@@ -15,7 +15,13 @@ const hoyISO = () => new Date().toLocaleDateString('en-CA');
 const diaISOHace = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-CA'); };
 const hhmm = (t) => String(t).slice(0, 5);
 
-//  RELOJ
+// Helper: ¿el usuario actual tiene alguno de estos roles?
+function rolEn(rolesPermitidos) {
+  const tipo = (sessionStorage.getItem('tipoCuenta') || '').toLowerCase();
+  return rolesPermitidos.some(r => r.toLowerCase() === tipo);
+}
+
+// RELOJ
 function tickReloj() {
   const ahora = new Date();
   $("reloj").textContent = ahora.toLocaleTimeString('es-ES', { hour12: false });
@@ -32,9 +38,11 @@ function mostrarBienvenida() {
   $("bienvenida").textContent = `Bienvenido, ${nombre} · ${tipo}`;
 }
 
-//  CARGAR DATOS DEL BACKEND
+// CARGAR DATOS DEL BACKEND
 async function cargarDatos() {
   const admin = esAdmin();
+  const esSecretaria = rolEn(['Secretaria']);
+
   const pedidos = [
     apiGet('/estudiantes'),
     apiGet('/materias'),
@@ -55,7 +63,7 @@ async function cargarDatos() {
     mostrarError(fallos[0].reason, 'No se pudieron cargar algunos datos del panel.');
   }
 
-  // Estudiantes
+  // ── Tarjeta: Estudiantes (visible para todos los staff) ──
   if (est.status === 'fulfilled') {
     const activos = estado.estudiantes.filter(e => e.estado_estudiante === 'Activo').length;
     $("statEstudiantes").textContent = estado.estudiantes.length;
@@ -68,12 +76,26 @@ async function cargarDatos() {
   if (admin) {
     pintarTarjetasDocentes(doc, asis);
   } else {
-    ['statDocentes', 'statAsistencias', 'statRechazados'].forEach(id => { $(id).textContent = '—'; });
-    ['statDocentesNota', 'statAsistenciasNota', 'statRechazadosNota'].forEach(id => { $(id).textContent = 'Solo Dirección/Administración'; });
-    document.querySelectorAll('#chartSemana, #chartEstados').forEach(c => { const card = c.closest('.chart-card'); if (card) card.hidden = true; });
+    // Secretaria / otros: OCULTAR las 3 tarjetas administrativas por completo
+    ["statDocentes", "statAsistencias", "statRechazados"].forEach(id => {
+      const card = $(id)?.closest('.stat-card');
+      if (card) card.hidden = true;
+    });
   }
 
-  if (typeof Chart !== 'undefined') construirGraficos();
+  // ── Gráficos: solo admin/dirección ──
+  if (!admin) {
+    // La secretaria no debe ver NINGÚN gráfico del panel administrativo
+    document.querySelectorAll('.chart-card').forEach(card => { card.hidden = true; });
+  } else if (typeof Chart !== 'undefined') {
+    construirGraficos();
+  }
+
+  // Si es secretaria, ajustar el subtítulo del panel
+  if (esSecretaria) {
+    const sub = $("bienvenida");
+    if (sub) sub.textContent += ' · Vista de secretaría';
+  }
 }
 
 function pintarTarjetasDocentes(doc, asis) {
@@ -101,7 +123,7 @@ function pintarTarjetasDocentes(doc, asis) {
   }
 }
 
-//  GRÁFICOS CON CHART.JS
+// GRÁFICOS CON CHART.JS
 let charts = {};
 
 function construirGraficos() {
@@ -115,7 +137,7 @@ function construirGraficos() {
   construirGraficoMaterias();
 }
 
-// Gráfico  de asistencia de los últimos 7 días (Línea)
+// Gráfico de asistencia de los últimos 7 días (Línea)
 function construirGraficoSemana() {
   const labels = [];
   const datos = [];
@@ -218,7 +240,7 @@ function construirGraficoEstados() {
   });
 }
 
-// Gráfico de assistencia por materia (Barras)
+// Gráfico de asistencia por materia (Barras)
 function construirGraficoMaterias() {
   const conteo = {};
   estado.horarios.forEach(h => {
@@ -290,11 +312,17 @@ new MutationObserver(actualizarColoresGraficos).observe(
   { attributes: true, attributeFilter: ['data-theme'] }
 );
 
+// FILTRAR ACCESOS RÁPIDOS SEGÚN ROL
 function filtrarAccesosRapidos() {
+  const tipo = (sessionStorage.getItem('tipoCuenta') || '').toLowerCase();
   document.querySelectorAll('.quick-card[data-roles]').forEach(card => {
-    const roles = card.dataset.roles.split(',');
-    if (!tieneRol(roles)) card.hidden = true;
+    const roles = card.dataset.roles.split(',').map(r => r.trim().toLowerCase());
+    if (!roles.includes(tipo)) card.hidden = true;
   });
+  // Si no queda ningún acceso visible, ocultar toda la sección
+  const visibles = [...document.querySelectorAll('.quick-card')].filter(c => !c.hidden);
+  const seccion = document.querySelector('.quick-actions');
+  if (seccion && visibles.length === 0) seccion.hidden = true;
 }
 
 // INICIO
